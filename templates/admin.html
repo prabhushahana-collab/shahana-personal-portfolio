@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body class="plain-page admin">
+<header><h2>Admin dashboard</h2><a class="btn" href="{{ url_for('logout') }}">Log out</a></header>
+<div id="app"></div>
+<script>
+const CSRF = {{ csrf|tojson }}, ENT = {{ ent|tojson }};
+const api = (t, m = "GET", id = "", body) => fetch(`/admin/api/${t}${id ? "/" + id : ""}`, {method: m,
+  headers: {"Content-Type": "application/json", "X-CSRF": CSRF}, body: body ? JSON.stringify(body) : undefined}).then(r => r.json());
+const el = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.firstElementChild; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function render(t) {   // one editable section per table
+  const box = document.getElementById("sec-" + t) || el(`<section class="panel" id="sec-${t}"></section>`);
+  if (!box.parentNode) document.getElementById("app").append(box);
+  const data = await api(t);
+  box.innerHTML = `<h3>${t}</h3>`;
+  const fields = ENT[t];
+  const mkRow = (r) => {
+    const f = el(`<form class="arow">${fields.map(k => `<input name="${k}" placeholder="${k}" value="${esc(r[k])}">`).join("")}
+      <button class="btn">${r.id ? "Save" : "Add"}</button>${r.id ? '<button type="button" class="btn del">Delete</button>' : ""}</form>`);
+    f.onsubmit = async (e) => { e.preventDefault(); const b = Object.fromEntries(new FormData(f));
+      const res = await api(t, r.id ? "PUT" : "POST", r.id || "", b); if (res.ok) render(t); else alert("Check your values"); };
+    if (r.id) f.querySelector(".del").onclick = async () => { if (confirm("Delete this item?")) { await api(t, "DELETE", r.id); render(t); } };
+    return f;
+  };
+  data.forEach(r => box.append(mkRow(r))); box.append(mkRow({}));
+}
+async function renderMessages() {
+  const box = el(`<section class="panel"><h3>messages</h3></section>`); document.getElementById("app").append(box);
+  const data = await api("messages");
+  if (!data.length) box.append(el("<p>No messages yet.</p>"));
+  data.forEach(m => { const d = el(`<div class="msg"><strong>${esc(m.subject)}</strong> <small>${esc(m.name)} &lt;${esc(m.email)}&gt; ${esc(m.created)}</small><p>${esc(m.message)}</p><button class="btn del">Delete</button></div>`);
+    d.querySelector("button").onclick = async () => { await api("messages", "DELETE", m.id); d.remove(); }; box.append(d); });
+}
+Object.keys(ENT).forEach(render); renderMessages();
+</script></body></html>

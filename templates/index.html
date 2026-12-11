@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHAHANA | Computer Science and Engineering Student</title>
+<meta name="description" content="Portfolio of Shahana, a second-year Computer Science and Engineering student.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="bg-photo" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="nebula" aria-hidden="true"></div>
+<div class="planet p1" aria-hidden="true"></div><div class="planet p2" aria-hidden="true"></div><div class="planet p3" aria-hidden="true"></div>
+
+<div class="stage">
+ <div class="glass" id="glass">
+  <header class="topbar">
+   <a class="brand" href="#home" data-go="home">SHAHANA</a>
+   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+   <nav id="nav">
+    {% for id, label in [('about','About'),('skills','Skills'),('projects','Projects'),('certificates','Certificates'),('achievements','Achievements'),('contact','Contact')] %}
+    <a href="#{{ id }}" data-go="{{ id }}">{{ label }}</a>{% endfor %}
+    <i class="nav-glow" id="navGlow"></i>
+   </nav>
+  </header>
+
+  <main class="views">
+   <!-- HOME -->
+   <section class="view" id="home">
+    <div class="hero">
+     <div class="hero-text">
+      <h1>SHAHANA</h1>
+      <p class="role">Computer Science and Engineering Student</p>
+      <p class="lead">I enjoy turning ideas into small, working software. I learn by building, from Flask apps to a bilingual learning platform concept, and I am always picking up the next tool.</p>
+      <div class="cta">
+       <a class="btn primary" href="#projects" data-go="projects">Explore Projects</a>
+       <a class="btn" href="#contact" data-go="contact">Contact Me</a>
+      </div>
+      <div class="social">
+       <a href="{{ github }}" target="_blank" rel="noopener">GitHub</a>
+       <a href="{{ linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+     </div>
+     <div class="photo-frame">
+      <div class="ring"></div>
+      <img src="{{ url_for('static', filename='uploads/profile.jpg') }}" alt="Portrait of Shahana" onerror="this.remove();document.querySelector('.photo-fallback').hidden=false">
+      <div class="photo-fallback" hidden>S</div>
+     </div>
+    </div>
+   </section>
+
+   <!-- ABOUT -->
+   <section class="view" id="about">
+    <h2>About me</h2>
+    <div class="panel wide">
+     <p>I am Shahana, a second-year Computer Science and Engineering student at Nadar Saraswathi College of Engineering and Technology, Theni.</p>
+     <p>I like programming and practical development: I would rather ship a small app that works than only read about one. My academic projects cover web apps, databases and APIs, and I keep widening that range through internships, NPTEL courses and workshops.</p>
+     <p>I work well in teams, pick up new technologies quickly and treat every project as a chance to improve.</p>
+    </div>
+   </section>
+
+   <!-- SKILLS -->
+   <section class="view" id="skills">
+    <h2>Skills</h2>
+    <div class="skill-pick" id="skillPick">
+     <button class="holo" data-skill="tech">Technical Skills</button>
+     <button class="holo alt" data-skill="soft">Non-Technical Skills</button>
+    </div>
+    <div class="holo-panel" id="panel-tech" hidden>
+     <button class="close" data-close aria-label="Close panel">&times;</button>
+     <h3>Technical Skills</h3>
+     <ul class="chips">{% for s in tech %}<li>{{ s.name }}</li>{% endfor %}</ul>
+    </div>
+    <div class="holo-panel alt" id="panel-soft" hidden>
+     <button class="close" data-close aria-label="Close panel">&times;</button>
+     <h3>Non-Technical Skills</h3>
+     <ul class="chips">{% for s in soft %}<li>{{ s.name }}</li>{% endfor %}</ul>
+    </div>
+    <div class="burst" id="burst" aria-hidden="true"></div>
+   </section>
+
+   <!-- PROJECTS -->
+   <section class="view" id="projects">
+    <h2>Projects</h2>
+    <div class="cards">
+     {% for p in projects %}
+     <article class="card" style="--h:{{ (loop.index0 * 47 + 200) % 360 }}">
+      <div class="card-visual"><span>{{ p.name[0] }}</span></div>
+      <p class="cat">{{ p.category }}</p>
+      <h3>{{ p.name }}</h3>
+      {% if p.tagline %}<p class="tagline">{{ p.tagline }}</p>{% endif %}
+      <p>{{ p.description }}</p>
+      <ul class="tags">{% for t in p.tags.split(',') if t.strip() %}<li>{{ t.strip() }}</li>{% endfor %}</ul>
+      <a class="card-link" href="{{ p.github_url or github }}" target="_blank" rel="noopener">GitHub profile</a>
+     </article>{% endfor %}
+    </div>
+   </section>
+
+   <!-- CERTIFICATES -->
+   <section class="view" id="certificates">
+    <h2>Certificates</h2>
+    <div class="cert-grid">
+     {% for cat, items in cert_groups.items() %}
+     <div class="panel"><h3>{{ cat }}</h3>
+      <ul class="plain">{% for c in items %}<li>{{ c.title }}{% if c.detail %}<small>{{ c.detail }}</small>{% endif %}</li>{% endfor %}</ul>
+     </div>{% endfor %}
+    </div>
+   </section>
+
+   <!-- ACHIEVEMENTS -->
+   <section class="view" id="achievements">
+    <h2>Achievements</h2>
+    <ol class="timeline">
+     {% for a in achievements %}
+     <li><span class="dot"></span><div><small>{{ a.kind }}</small><strong>{{ a.title }}</strong>{% if a.detail %}<p>{{ a.detail }}</p>{% endif %}</div></li>{% endfor %}
+    </ol>
+   </section>
+
+   <!-- CONTACT -->
+   <section class="view" id="contact">
+    <h2>Contact</h2>
+    <div class="contact-wrap">
+     <form id="contactForm" class="panel" novalidate>
+      <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="150" required></label>
+      <label>Subject<input name="subject" maxlength="150" required></label>
+      <label>Message<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+      <button class="btn primary" type="submit">Send message</button>
+      <p id="formStatus" role="status"></p>
+      <p class="note">Messages are saved to this site's database for Shahana to read. If the site is hosted without the Flask backend, nothing is stored or sent.</p>
+     </form>
+     <div class="panel side">
+      <h3>Find me online</h3>
+      <a class="btn" href="{{ github }}" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="{{ linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+     </div>
+    </div>
+   </section>
+  </main>
+ </div>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
